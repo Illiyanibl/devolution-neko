@@ -35,6 +35,14 @@ UA="Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gec
 
 # Конфиг браузера: окно на весь экран (--start-maximized + явный --window-size),
 # без песочницы (контейнер), мобильный контекст под экран neko.
+#
+# hasTouch:true ОБЯЗАТЕЛЕН — иначе ввод идёт мышью (курсор, desktop-поведение);
+# demodesk-тач регистрируется как touch только при включённой тач-эмуляции.
+# Его по ошибке выкинули вместе с переходом на viewport:null (чинили «чёрную
+# полосу») — тач отвалился. isMobile сюда вернуть НЕЛЬЗЯ: Playwright кидает
+# «isMobile not supported with null viewport». Мобильную вёрстку даёт UA ниже;
+# динамическое разрешение — viewport:null + window-fit.sh. hasTouch с null-
+# viewport Playwright разрешает (проверено).
 cat > "${CONFIG}" <<EOF
 {
   "browser": {
@@ -55,7 +63,8 @@ cat > "${CONFIG}" <<EOF
     },
     "contextOptions": {
       "viewport": null,
-      "userAgent": "${UA}"
+      "userAgent": "${UA}",
+      "hasTouch": true
     }
   }
 }
