@@ -53,3 +53,18 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  keepalive:
+    # Не даёт GitHub отключить schedule после 60 дней без активности в репо:
+    # повторно включаем workflow через API (без пустых коммитов и сторонних
+    # actions). Отдельный job — actions:write не попадает туда, где исполняются
+    # docker-actions; continue-on-error — сбой API не красит run.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable workflow (reset inactivity timer)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/build.yml/enable"
